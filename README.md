@@ -11,6 +11,18 @@
 
 這裡的 `/api` 是前端路由。從 [路由對照表](src/app/app-routing.module.ts) 可以看到，兩條路徑都指向 [GetUriComponent](src/app/get-uri/get-uri.component.ts)。元件訂閱 `queryParams`，把兩個欄位交給 [頁面範本](src/app/get-uri/get-uri.component.html) 顯示。程式也會輸出網址到主控台，請使用測試值。
 
+## 比較缺少參數、空字串與重複參數
+
+[元件](src/app/get-uri/get-uri.component.ts) 雖然將 `abc` 初始值寫成 `'empty'`，訂閱收到資料時卻會直接以 `params['abc']` 覆寫它。可以用下列網址思考畫面需要保留哪些差異。
+
+| 測試路徑 | 預期資料語意 |
+| --- | --- |
+| `/?def=blue` | 沒有提供 `abc`，可顯示預設值 |
+| `/?abc=&def=blue` | 明確提供空字串，是否接受應由欄位規則決定 |
+| `/?abc=red&abc=blue` | 同一個名稱出現兩次，應先決定保留多值或只接受單值 |
+
+如果要延伸這份練習，可用 [Angular ParamMap](https://angular.dev/api/router/ParamMap) 的 `has()` 判斷參數是否存在，用 `getAll()` 讀出所有同名值。這些是延伸設計，原始範例只將欄位交給範本插值。
+
 ## 原始環境
 
 [package.json](package.json) 記錄 Angular CLI 1.5.0。若已在隔離環境重建依賴，可用 `npm start` 啟動，將上表路徑接在 `http://localhost:4200` 後。
